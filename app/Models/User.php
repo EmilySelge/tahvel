@@ -7,11 +7,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class User extends Authenticatable
+
+
+class User extends Authenticatable implements HasMedia
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+    use InteractsWithMedia;
 
     /**
      * The attributes that are mass assignable.
@@ -80,4 +88,62 @@ class User extends Authenticatable
         return $response->json();
 
     }
+
+    public function registerMediaConversions(?Media $media = null): void
+{
+    $this
+        ->addMediaConversion('preview')
+        ->fit(Fit::Contain, 300, 300)
+        ->nonQueued();
+}
+
+
+
+
+    public function tahvelTasks(): mixed
+    {
+        $response = Http::withHeaders([
+            'cookie' => $this->tahvel_cookie,
+        ])->get('https://tahvel.edu.ee/hois_back/journals/studentJournalTasks', [
+            'studentId' => 132715,
+        ]);
+
+        if (! $response->ok() || empty($response->body())) {
+            return null;
+        }
+
+        return $response->json();
+
+    }
+
+    public function tahvelStudies(): mixed
+    {
+        $response = Http::withHeaders([
+            'cookie' => $this->tahvel_cookie,
+        ])->get('https://tahvel.edu.ee/hois_back/journals/studentJournalStudy', [
+            'studentId' => 132715,
+        ]);
+
+        if (! $response->ok() || empty($response->body())) {
+            return null;
+        }
+
+        return $response->json();
+
+    }
+
+    public function tahvelCalendar(): mixed
+    {
+        $response = Http::withHeaders([
+            'cookie' => $this->tahvel_cookie,
+        ])->get('https://tahvel.edu.ee/hois_back/academicCalendar/38');
+
+        if (! $response->ok() || empty($response->body())) {
+            return null;
+        }
+
+        return $response->json();
+
+    }
+ 
 }
