@@ -1,5 +1,5 @@
 import { store } from "@/routes/file";
-import { destroy } from "@/routes/profile";
+import { destroy } from "@/routes/file";
 import { router } from "@inertiajs/vue3";
 import { ref, watch, shallowRef, computed } from "vue";
 
@@ -251,10 +251,10 @@ export const useFileUpload = (options: FileUploadOptions = {}) => {
   const removeFile = (id: string | undefined) => {
     if (!id) return;
 
-    router.delete(destroy({ document: id } as any).url, {
+    router.delete(destroy({ document: Number(id) }).url, {
       preserveState: false,
       preserveScroll: true
-    });
+    })
     // const fileToRemove = files.value.find((file) => file.id === id);
     // if (
     //   fileToRemove &&
